@@ -20,6 +20,7 @@ type CallService<
  * @param serviceName Service name string
  * @param serviceType Service type string
  * @param timeout Service call timeout, defaults to `5000` ms
+ * @param options Set rejectOnFailure to false when success is response data, not a call outcome
  * @returns Promise
  */
 export default function useRosService<
@@ -29,6 +30,7 @@ export default function useRosService<
   serviceName: string,
   serviceType: string,
   timeout: number = 5000,
+  { rejectOnFailure = true }: { rejectOnFailure?: boolean } = {},
 ): RosServiceHook<Request, Response> {
   const { ros } = useRosContext();
 
@@ -83,7 +85,7 @@ export default function useRosService<
         service.callService(
           request ?? ({} as Request),
           (response: Response) => {
-            if (response.success === false) {
+            if (rejectOnFailure && response.success === false) {
               reject(
                 new Error(
                   response.status_message ||
@@ -119,7 +121,7 @@ export default function useRosService<
         clearTimeout(timer);
       }
     },
-    [serviceName, timeout],
+    [rejectOnFailure, serviceName, timeout],
   ) as CallService<Request, Response>;
 
   return { callService, isLoading, isInitialized };

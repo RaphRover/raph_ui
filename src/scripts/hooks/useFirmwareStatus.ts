@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useConfigContext } from '@/config';
 import { useRosContext } from '@/scripts/context/RosContext';
-import type { GetFirmwareStatusResponse } from '@/types/rosInterfaces';
+import type { TriggerResponse } from '@/types/rosInterfaces';
 import useRosService from './useRosService';
 
 export interface FirmwareStatusHook {
-  status: GetFirmwareStatusResponse | null;
-  error: string | null;
+  status: TriggerResponse | null;
   robot: string;
 }
 
@@ -15,66 +14,45 @@ export default function useFirmwareStatus(): FirmwareStatusHook {
   const { ros } = useRosContext();
   const robot = `${settings.ros.hostname}:${settings.ros.port}`;
   const { callService, isInitialized } = useRosService<
-    { refresh: boolean },
-    GetFirmwareStatusResponse
-  >('raph_system/get_firmware_status', 'raph_interfaces/srv/GetFirmwareStatus');
+    undefined,
+    TriggerResponse
+  >(
+    'controller_parameter_bridge/get_fw_update_available',
+    'std_srvs/srv/Trigger',
+    5000,
+    { rejectOnFailure: false },
+  );
   const [result, setResult] = useState<{
     robot: string;
     connection: typeof ros;
-    status: GetFirmwareStatusResponse | null;
-    error: string | null;
+    status: TriggerResponse;
   } | null>(null);
 
   useEffect(() => {
     if (!isInitialized || !ros) return;
 
     let cancelled = false;
-    let timer: ReturnType<typeof setTimeout>;
-
-    const check = async (refresh: boolean) => {
-      let delay = 30_000;
-      let nextRefresh = true;
+    const check = async () => {
+      setResult(null);
       try {
-        const status = await callService({ refresh });
+        const status = await callService();
         if (
-          ![
-            'up_to_date',
-            'update_available',
-            'running_newer',
-            'incomparable',
-            'unavailable',
-          ].includes(status.status) ||
-          typeof status.checking !== 'boolean' ||
-          typeof status.current_version !== 'string' ||
-          typeof status.target_version !== 'string' ||
-          !Number.isSafeInteger(status.checked_at) ||
-          status.checked_at < 0 ||
-          typeof status.status_message !== 'string' ||
-          (status.status === 'update_available' &&
-            (!status.current_version || !status.target_version))
+          typeof status?.success !== 'boolean' ||
+          typeof status.message !== 'string' ||
+          (status.success && !status.message.trim())
         ) {
-          throw new Error('Invalid firmware status response.');
+          throw new Error('Invalid firmware update response.');
         }
         if (cancelled) return;
-        setResult({ robot, connection: ros, status, error: null });
-        if (status.checking) {
-          delay = 2_000;
-          nextRefresh = false;
-        } else if (status.status !== 'unavailable') {
-          delay = 15 * 60_000;
-        }
+        setResult({ robot, connection: ros, status });
       } catch (error) {
         if (cancelled) return;
         const message = error instanceof Error ? error.message : String(error);
         console.warn('[useFirmwareStatus] Failed to check firmware:', message);
-        setResult({ robot, connection: ros, status: null, error: message });
-      }
-      if (!cancelled) {
-        timer = setTimeout(() => void check(nextRefresh), delay);
       }
     };
 
-    timer = setTimeout(() => void check(true), 0);
+    const timer = setTimeout(() => void check(), 0);
     return () => {
       cancelled = true;
       clearTimeout(timer);
@@ -85,7 +63,6 @@ export default function useFirmwareStatus(): FirmwareStatusHook {
     ros !== null && result?.robot === robot && result.connection === ros;
   return {
     status: isCurrent ? result.status : null,
-    error: isCurrent ? result.error : null,
     robot,
   };
 }

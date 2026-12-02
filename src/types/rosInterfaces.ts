@@ -66,18 +66,9 @@ export interface GetOsVersionResponse extends ServiceResponse {
   patch: number;
 }
 
-export interface GetFirmwareStatusResponse extends ServiceResponse {
-  status:
-    | 'up_to_date'
-    | 'update_available'
-    | 'running_newer'
-    | 'incomparable'
-    | 'unavailable';
-  current_version: string;
-  target_version: string;
-  checking: boolean;
-  checked_at: number;
-  status_message: string;
+export interface TriggerResponse extends ServiceResponse {
+  success: boolean;
+  message: string;
 }
 
 export const SteeringModes = {

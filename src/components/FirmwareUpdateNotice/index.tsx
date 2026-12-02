@@ -5,39 +5,17 @@ import { showOrUpdateToast } from '@/scripts/utils/showOrUpdateToast';
 
 export default function FirmwareUpdateNotice() {
   const {
-    firmwareStatus: { status, error, robot },
+    firmwareStatus: { status, robot },
   } = useAppContext();
   const dismissed = useRef(new Set<string>());
-  const reportedFailures = useRef(new Set<string>());
   const toastId = `firmware-update:${robot}`;
-  const failureId = `firmware-check:${robot}`;
-  const available = status?.status === 'update_available' && !status.checking;
-  const failure =
-    error ||
-    (status?.status === 'unavailable' && !status.checking
-      ? status.status_message
-      : null);
 
   useEffect(() => {
-    if (failure) {
-      const key = `${robot}:${failure}`;
-      if (reportedFailures.current.has(key)) return;
-      reportedFailures.current.add(key);
-      showOrUpdateToast(`Firmware update check unavailable: ${failure}`, {
-        type: 'warning',
-        toastId: failureId,
-      });
-    } else if (status && !status.checking) {
-      toast.dismiss(failureId);
-    }
-  }, [failure, failureId, robot, status]);
-
-  useEffect(() => {
-    if (!available || !status) {
-      if (!status?.checking) toast.dismiss(toastId);
+    if (!status?.success) {
+      toast.dismiss(toastId);
       return;
     }
-    const key = `${robot}:${status.target_version}`;
+    const key = `${robot}:${status.message}`;
     if (dismissed.current.has(key)) return;
     showOrUpdateToast(
       <div>
@@ -63,14 +41,13 @@ export default function FirmwareUpdateNotice() {
         },
       },
     );
-  }, [available, robot, status, toastId]);
+  }, [robot, status, toastId]);
 
   useEffect(
     () => () => {
       toast.dismiss(toastId);
-      toast.dismiss(failureId);
     },
-    [failureId, toastId],
+    [toastId],
   );
 
   return null;

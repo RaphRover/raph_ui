@@ -211,9 +211,8 @@ export default function MenuDrawer() {
             <div className={styles.versionRow}>
               <span>Firmware version</span>
               <span>
-                {firmwareStatus.status?.current_version || firmwareVersion}
-                {firmwareStatus.status?.status === 'update_available' &&
-                  ' (newer available)'}
+                {firmwareVersion}
+                {firmwareStatus.status?.success && ' (newer available)'}
               </span>
             </div>
             <div className={styles.versionRow}>
@@ -223,33 +222,6 @@ export default function MenuDrawer() {
             <div className={styles.versionRow}>
               <span>RaphOS version</span>
               <span>{raphOsVersion}</span>
-            </div>
-            <div aria-live="polite">
-              {firmwareStatus.status?.checking ? (
-                <small>Checking firmware updates...</small>
-              ) : firmwareStatus.error ||
-                firmwareStatus.status?.status === 'unavailable' ? (
-                <small>
-                  Firmware update check unavailable:{' '}
-                  {firmwareStatus.error ||
-                    firmwareStatus.status?.status_message}
-                </small>
-              ) : firmwareStatus.status?.status === 'up_to_date' ? (
-                <small>Firmware matches the installed package.</small>
-              ) : firmwareStatus.status?.status === 'running_newer' ? (
-                <small>
-                  Running firmware is newer than the packaged image. No
-                  downgrade recommended.
-                </small>
-              ) : firmwareStatus.status?.status === 'incomparable' ? (
-                <small>
-                  Firmware versions cannot be ordered safely. No update
-                  recommended.
-                </small>
-              ) : firmwareStatus.status?.status ===
-                'update_available' ? null : (
-                <small>Firmware update status not available yet.</small>
-              )}
             </div>
           </div>
           <CopyrightFrame />
