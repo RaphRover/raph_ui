@@ -68,6 +68,11 @@ export interface GetOsVersionResponse extends ServiceResponse {
   patch: number;
 }
 
+export interface TriggerResponse extends ServiceResponse {
+  success: boolean;
+  message: string;
+}
+
 export const SteeringModes = {
   ACKERMANN: 0,
   TURN_IN_PLACE: 1,

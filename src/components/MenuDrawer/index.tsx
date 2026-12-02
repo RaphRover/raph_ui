@@ -35,6 +35,7 @@ export default function MenuDrawer() {
     robotVelocityControl,
     isMenuVisible,
     setMenuVisible,
+    firmwareStatus,
   } = useAppContext();
   const isDesktop = useMediaQuery({ minWidth: 950 });
   const isTablet = useMediaQuery({ minWidth: 760 });
@@ -209,7 +210,10 @@ export default function MenuDrawer() {
           <div className={styles.versionInfo}>
             <div className={styles.versionRow}>
               <span>Firmware version</span>
-              <span>{firmwareVersion}</span>
+              <span>
+                {firmwareVersion}
+                {firmwareStatus.status?.success && ' (newer available)'}
+              </span>
             </div>
             <div className={styles.versionRow}>
               <span>Bootloader version</span>
