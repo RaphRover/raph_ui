@@ -16,12 +16,9 @@ export default function useFirmwareStatus(): FirmwareStatusHook {
   const { callService, isInitialized } = useRosService<
     undefined,
     TriggerResponse
-  >(
-    'controller_bridge/get_fw_update_available',
-    'std_srvs/srv/Trigger',
-    5000,
-    { rejectOnFailure: false },
-  );
+  >('controller_bridge/get_fw_update_available', 'std_srvs/srv/Trigger', 5000, {
+    rejectOnFailure: false,
+  });
   const [result, setResult] = useState<{
     robot: string;
     connection: typeof ros;
