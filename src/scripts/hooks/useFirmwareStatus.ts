@@ -17,7 +17,7 @@ export default function useFirmwareStatus(): FirmwareStatusHook {
     undefined,
     TriggerResponse
   >(
-    'controller_parameter_bridge/get_fw_update_available',
+    'controller_bridge/get_fw_update_available',
     'std_srvs/srv/Trigger',
     5000,
     { rejectOnFailure: false },
