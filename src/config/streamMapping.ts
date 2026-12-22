@@ -28,4 +28,12 @@ export const NAME_MAPPINGS: StreamNameMapping[] = [
     topicName: '/oak/rgb_rect/image_rect/compressed',
     displayName: 'OAK-D RGB camera (rectified)',
   },
+  {
+    topicName: '/oak/nn/passthrough/compressed',
+    displayName: 'OAK-D Neural Network input',
+  },
+  {
+    topicName: '/oak/nn/overlay/compressed',
+    displayName: 'OAK-D Neural Network overlay',
+  },
 ];
